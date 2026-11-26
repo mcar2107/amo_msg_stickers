@@ -16,3 +16,5 @@ The **extension** is installed in the browser like any other add-on. The **
 manager such as Tampermonkey: handy if you already have one or can’t install the extension.
 
 Install only one of them: the extension or the userscript, not both.
+
+The extension also works in the amo desktop app (the `https://localhost` page) if the app loads it.

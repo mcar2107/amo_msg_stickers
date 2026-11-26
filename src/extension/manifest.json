@@ -25,12 +25,12 @@
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {
-      "matches": ["https://*.amo.tm/*"],
+      "matches": ["https://*.amo.tm/*", "https://localhost/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://*.amo.tm/*"],
+      "matches": ["https://*.amo.tm/*", "https://localhost/*"],
       "js": ["page.js"],
       "run_at": "document_start",
       "world": "MAIN"

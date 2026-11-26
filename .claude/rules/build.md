@@ -38,7 +38,9 @@ paths:
 
 ## Хосты и обновление
 
-Боевая сборка — только `https://*.amo.tm/*`; `localhost` / `127.0.0.1` на 3000 и 3001 — лишь в `pnpm watch`.
+Боевая сборка — `https://*.amo.tm/*`; расширению в `manifest.json` добавлен `https://localhost/*` (десктопное приложение
+amo, любой порт); userscript — только `https://*.amo.tm/*`. `http://localhost` / `127.0.0.1` на 3000 и 3001 — лишь в
+`pnpm watch`.
 `@updateURL` / `@downloadURL` (`releases/latest/download/amo-stickers.user.js`) — только в боевой: в `watch` менеджер
 заменил бы dev-сборку релизом.
 

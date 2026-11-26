@@ -35,7 +35,7 @@ console.info(`встроенный ключ KLIPY: ${klipyApiKey ? 'есть' : 
 
 /**
  * Адреса локального amo добавляются только в dev-сборку (`pnpm watch`): боевая работает
- * лишь на *.amo.tm.
+ * на *.amo.tm и в десктопном приложении amo (`https://localhost/*` в manifest).
  */
 const DEV_MATCHES = ['localhost', '127.0.0.1'].flatMap((host) => {
   return ['3000', '3001'].map((port) => {
