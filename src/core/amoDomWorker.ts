@@ -222,7 +222,8 @@ const MEDIA_PLATE: PlateTone = {
  * десятков тысяч узлов страницы, а не у тысяч.
  */
 const WITH_REPLY = `:has(${BUBBLE} > .pt-1 > ${QUOTE})`;
-const OUTGOING = `:has(${BUBBLE}.amo-bubble-out)`;
+const OUTGOING_BUBBLE = `${BUBBLE}.amo-bubble-out`;
+const OUTGOING = `:has(${OUTGOING_BUBBLE})`;
 const WITH_AVATAR =
   ':has([data-amo-feed-row] > div > div[data-amo-tail]:not(:first-child))';
 
@@ -308,7 +309,7 @@ const MESSAGE: MessageSelectors = {
    */
   reactions: {
     time: `${ROW} ${BUBBLE} > ${FOOT} > span:last-of-type`,
-    outgoingMedia: `${ROW} ${BUBBLE}.amo-bubble-out > [data-media-wrapper]`,
+    outgoingMedia: `${ROW} ${OUTGOING_BUBBLE} > [data-media-wrapper]`,
     gifBox: `${GIF_ROW} ${PHOTO_BOX}`,
     glide: `${ROW} ${BUBBLE} > .amo-glide`,
     mediaStill: `${ROW} ${BUBBLE} > [data-media-wrapper]`,
