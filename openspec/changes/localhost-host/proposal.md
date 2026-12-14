@@ -2,9 +2,9 @@
 
 (issue не заведён)
 
-Десктопное приложение amo (Electron) показывает окно со страницей `https://localhost`: DOM тот же, что у Worker-версии
-amo web, которую расширение уже поддерживает (`amoDomWorker`). Боевое расширение запускается только на
-`https://*.amo.tm/*`, поэтому в приложении кнопки стикеров нет.
+amo бывает открыт на `https://localhost`: DOM тот же, что у Worker-версии amo web, которую расширение уже поддерживает
+(`amoDomWorker`). Боевое расширение запускается только на `https://*.amo.tm/*`, поэтому на `https://localhost` кнопки
+стикеров нет.
 
 ## What Changes
 
@@ -14,9 +14,9 @@ amo web, которую расширение уже поддерживает (`a
   обновлении, пока расширение не включат заново.
 - Dev-адреса `pnpm watch` (`http://localhost:3000/*` и т. п.) не меняются: у них другая схема, дубля с
   `https://localhost/*` нет.
-- Userscript остаётся на `https://*.amo.tm/*`: в приложении нет менеджера скриптов.
+- Userscript остаётся на `https://*.amo.tm/*`.
 - Тест: боевой `manifest.json` обязан нести `https://localhost/*` в обоих content script-ах.
-- Документация (ru и en): где работает расширение.
+- Документация (ru и en): FAQ — где работает расширение.
 
 Не входит: подъём версии (его делает PR релиза), изменения кода ядра и страницы.
 
@@ -35,5 +35,4 @@ amo web, которую расширение уже поддерживает (`a
 - `src/extension/manifest.json` — `matches` обоих content script-ов.
 - `build.mjs` — комментарий о хостах боевой сборки.
 - Тесты: новый `tests/extensionMatches.test.ts`.
-- `CLAUDE.md`, `.claude/rules/build.md` — «Боевая сборка…»; `docs/content/faq.md`, `docs/content/en/faq.md`,
-  `docs/content/install/index.md`, `docs/content/en/install/index.md`.
+- `CLAUDE.md`, `.claude/rules/build.md` — «Боевая сборка…»; `docs/content/faq.md`, `docs/content/en/faq.md`.

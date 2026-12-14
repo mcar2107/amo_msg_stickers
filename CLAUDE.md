@@ -47,8 +47,8 @@ pnpm docs:dev          # дока локально; docs:build падает на
 Одно ядро (`src/core`) собирается в две цели (`build.mjs`, IIFE, `target: chrome120`): расширение Chrome / Яндекс /
 Edge (MV3, `dist/extension/`) и userscript для Tampermonkey (`dist/amo-stickers.user.js`). Различия целей — за
 интерфейсом `Host` (`core/host.types.ts`): сеть и настройки (`environments.md`). Боевая сборка работает только на
-`https://*.amo.tm/*`, а расширение — ещё и в десктопном приложении amo на `https://localhost/*`. Встроенные токен
-Telegram-бота и ключ KLIPY приходят из переменных окружения сборки (`build.md`, риск — `external-data.md`).
+`https://*.amo.tm/*`, а расширение — ещё и на `https://localhost/*`. Встроенные токен Telegram-бота и ключ KLIPY
+приходят из переменных окружения сборки (`build.md`, риск — `external-data.md`).
 
 TypeScript двух версий: `typescript-native` (7.x) проверяет типы, `typescript` (6.x) нужен только typescript-eslint.
 `node_modules/.bin/tsc` занят одной из них — типы только через `pnpm typecheck`.
