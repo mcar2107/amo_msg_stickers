@@ -399,11 +399,15 @@ const footCss = (foot: string | null) => {
 const plateTonesCss = (
   time: string,
   outgoing: string,
-  { incoming, outgoing: out }: PlateTones,
+  { incoming, outgoing: outgoingTone }: PlateTones,
   themePrefix: string
 ) => {
-  const isSame = incoming.background === out.background && incoming.color === out.color;
-  const outgoingCss = isSame ? '' : plateToneCss(`${themePrefix}${outgoing}${time}`, out);
+  const isSame =
+    incoming.background === outgoingTone.background &&
+    incoming.color === outgoingTone.color;
+  const outgoingCss = isSame
+    ? ''
+    : plateToneCss(`${themePrefix}${outgoing}${time}`, outgoingTone);
 
   return `${plateToneCss(`${themePrefix}${time}`, incoming)}${outgoingCss}`;
 };
