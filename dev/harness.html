@@ -75,6 +75,9 @@
         overflow: hidden;
         isolation: isolate;
       }
+      .media_wrapper-x {
+        display: flex;
+      }
       .message_photo_media-x {
         border-radius: 7px;
       }
@@ -98,6 +101,67 @@
         color: #fff;
         font-size: 11px;
         line-height: 18px;
+      }
+      /* Подвал с реакциями (дерево design change sticker-reactions): чипы слева, время справа;
+       у обёртки медиа нижнее поле 0 и нет оверлея времени. Чипы — непрозрачные таблетки своего
+       цвета по стороне пузыря и теме. */
+      .footer-x {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .reactions-x {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        box-sizing: border-box;
+        height: 34px;
+        padding-top: 8px;
+        overflow: hidden;
+      }
+      .chip-x {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        box-sizing: border-box;
+        height: 26px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 13px;
+        background: #fff;
+        color: #303030;
+        font-size: 12px;
+        line-height: 16px;
+      }
+      .is_outgoing-x .chip-x {
+        background: #e3ecff;
+      }
+      .dark .chip-x {
+        background: #2f3034;
+        color: #eee;
+      }
+      .dark .is_outgoing-x .chip-x {
+        background: #44475c;
+      }
+      .status-x {
+        margin-left: auto;
+        padding-bottom: 2px;
+        color: #8a919c;
+        font-size: 11px;
+        line-height: 18px;
+        white-space: nowrap;
+      }
+      /* Кнопка реакции личного чата: в пузыре, но под его нижним краем; ряд получает нижнее поле. */
+      .react-btn-x {
+        position: absolute;
+        top: 100%;
+        left: 8px;
+        margin-top: 4px;
+      }
+      .is_outgoing-x .react-btn-x {
+        right: 8px;
+        left: auto;
       }
       .avatar-x {
         width: 40px;
@@ -288,6 +352,12 @@
         --amo-color-bubble-out-to: #d2e0ff;
         --amo-radius-lgx: 10px;
         --amo-shadow-flat: 0 1px 2px rgba(16, 24, 40, 0.14);
+        --amo-media-plate: color-mix(in srgb, #303030 55%, transparent);
+        --amo-media-plate-fg: #ffffff;
+        --amo-color-delivery: #8a919c;
+        --amo-color-media-plate-delivery: #ffffff;
+        --amo-color-reaction-chip: #ffffff;
+        --amo-color-reaction-chip-fg: #303030;
         --hw-bg: #e9edf2;
         --hw-surface: #ffffff;
         --hw-fg: #1f2329;
@@ -298,6 +368,10 @@
         color: var(--hw-fg);
       }
       [data-amo-theme='dark'] body.harness-worker {
+        --amo-media-plate: #3d3d3d;
+        --amo-media-plate-fg: #ffffff;
+        --amo-color-reaction-chip: #2f3034;
+        --amo-color-reaction-chip-fg: #eeeeee;
         --amo-color-bubble-in-from: #2f3034;
         --amo-color-bubble-in-to: #2a2b2e;
         --amo-color-bubble-out-from: #44475c;
@@ -320,6 +394,10 @@
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-amo-theme]) body.harness-worker {
+          --amo-media-plate: #3d3d3d;
+          --amo-media-plate-fg: #ffffff;
+          --amo-color-reaction-chip: #2f3034;
+          --amo-color-reaction-chip-fg: #eeeeee;
           --amo-color-bubble-in-from: #2f3034;
           --amo-color-bubble-in-to: #2a2b2e;
           --amo-color-bubble-out-from: #44475c;
@@ -384,6 +462,22 @@
           var(--amo-color-bubble-out-from),
           var(--amo-color-bubble-out-to)
         );
+      }
+      /* Переменные направления живут на пузыре страницы: плашка времени и чипы исходящего. */
+      .harness-worker .amo-bubble-out {
+        --amo-color-reaction-chip: #e3ecff;
+      }
+      [data-amo-theme='dark'] .harness-worker .amo-bubble-out {
+        --amo-media-plate: #866647;
+        --amo-media-plate-fg: #efc594;
+        --amo-color-reaction-chip: #44475c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-amo-theme]) .harness-worker .amo-bubble-out {
+          --amo-media-plate: #866647;
+          --amo-media-plate-fg: #efc594;
+          --amo-color-reaction-chip: #44475c;
+        }
       }
       .harness-worker button {
         padding: 0;
@@ -524,10 +618,16 @@
         bottom: 4px;
         padding: 1px 6px;
         border-radius: var(--amo-radius-lgx);
-        background: rgba(0, 0, 0, 0.45);
-        color: #fff;
+        --amo-color-delivery: var(--amo-color-media-plate-delivery);
+        background: var(--amo-media-plate);
+        color: var(--amo-media-plate-fg);
         font-size: 11px;
         line-height: 16px;
+      }
+      .hw-status {
+        margin-left: 4px;
+        color: var(--amo-color-delivery);
+        font-style: normal;
       }
       .hw-quote-block {
         margin: -8px -4px 8px;
@@ -568,7 +668,7 @@
       .hw-foot {
         display: flex;
         gap: 6px;
-        align-items: center;
+        align-items: flex-end;
         justify-content: flex-end;
         margin-top: 2px;
         color: var(--hw-fg-muted);
@@ -577,12 +677,60 @@
       .hw-foot:empty {
         display: none;
       }
-      .hw-reaction {
-        padding: 1px 6px;
-        border-radius: 10px;
-        background: var(--hw-line);
-        color: var(--hw-fg);
+      .hw-foot > span:last-of-type {
+        margin-left: auto;
+        padding-bottom: 2px;
+      }
+      /* Список чипов: строка 34 px с верхним полем 8 px, лишнее уходит на скрытую вторую строку. */
+      .hw-chips {
+        box-sizing: border-box;
+        height: 34px;
+        min-width: 0;
+        padding-top: 8px;
+        overflow: hidden;
+      }
+      .hw-chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .harness-worker .hw-chip-list button {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        box-sizing: border-box;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 13px;
+        background: var(--amo-color-reaction-chip);
+        color: var(--amo-color-reaction-chip-fg);
         font-size: 12px;
+        line-height: 16px;
+        cursor: pointer;
+      }
+      /* Кнопка реакции личного чата: ребёнок пузыря под его нижним краем. */
+      .harness-worker .hw-react-btn {
+        position: absolute;
+        top: 100%;
+        left: 8px;
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        height: 26px;
+        margin-top: 4px;
+        padding: 0 8px;
+        border-radius: 13px;
+        background: var(--amo-color-reaction-chip);
+        color: var(--amo-color-reaction-chip-fg);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .amo-bubble-out > .hw-react-btn {
+        right: 8px;
+        left: auto;
       }
       .hw-avatar-spacer {
         flex: none;
@@ -752,6 +900,10 @@
         <label class="toggle"
           ><input type="checkbox" id="author" /> с именем автора</label
         >
+        <label class="toggle"><input type="checkbox" id="reactions" /> реакции</label>
+        <label class="toggle"
+          ><input type="checkbox" id="reaction-btn" /> кнопка реакции (личный чат)</label
+        >
         <button id="plain">Картинка без метки</button>
         <button id="reply">Ответ с цитатой</button>
       </div>
@@ -792,10 +944,15 @@
         <label class="toggle"
           ><input type="checkbox" id="w-editing" /> редактирование</label
         >
-        <label class="toggle"><input type="checkbox" id="w-reaction" /> реакция</label>
+        <label class="toggle"><input type="checkbox" id="w-reaction" /> реакции</label>
+        <label class="toggle"
+          ><input type="checkbox" id="w-reaction-btn" /> кнопка реакции (личный
+          чат)</label
+        >
         <label class="toggle"><input type="checkbox" id="w-forward" /> пересылка</label>
         <label class="toggle"><input type="checkbox" id="w-to" /> адресат «@Имя»</label>
         <button id="w-delete">Удалить последнее</button>
+        <button id="w-gif">GIF из поиска</button>
         <button id="w-history">История</button>
         <button id="w-reenter">Уйти и вернуться в чат</button>
         <output id="w-draft">черновик ядра: —</output>
@@ -1098,6 +1255,89 @@
       const SLOW_IMAGE_LOAD_MS = 2000;
 
       /**
+       * Реакции у картинки (design change sticker-reactions, «Где реакции в DOM»). Полоса — подвал
+       * сразу за обёрткой медиа: чипы слева, время со статусом справа, у обёртки нижнее поле 0,
+       * оверлея времени нет. Кнопка — одна кнопка реакции личного чата: ребёнок пузыря под его
+       * нижним краем, подвала нет, время на картинке, ряд получает нижнее поле. Стабильная —
+       * с `data-feed-footer`, `data-feed-reactions`, `data-delivery-status`; прежняя — тот же
+       * `div` подвала с классом `z-[25]`. Последнее сообщение с картинкой стенда — цель переключателей.
+       */
+      const REACTION_CHIPS = ['👍 2', '❤ 1'];
+      const REACTION_BUTTON_GAP_PX = 30;
+      let lastMediaParts = null;
+      let reactedParts = null;
+
+      const footerNode = (time) =>
+        mark(
+          el(
+            'div',
+            'footer-x z-[25]',
+            mark(
+              el(
+                'div',
+                'reactions-x',
+                ...REACTION_CHIPS.map((text) =>
+                  mark(el('button', 'chip-x', text), { 'data-feed-reaction-chip': true })
+                )
+              ),
+              { 'data-feed-reactions': true }
+            ),
+            mark(el('span', 'status-x', `${time} ✓`), { 'data-delivery-status': true })
+          ),
+          { 'data-feed-footer': true }
+        );
+
+      /**
+       * Приводит сообщение к виду `mode`: `none`, `strip` или `button`; прежний вид снимается
+       * целиком, поэтому переключение туда и обратно возвращает исходное дерево.
+       */
+      const applyReactions = (parts, mode) => {
+        const { root, wrapper, overlay, bubble, time } = parts;
+        parts.footer?.remove();
+        parts.button?.remove();
+        parts.footer = null;
+        parts.button = null;
+        wrapper.style.marginBottom = '';
+        root.style.marginBottom = '';
+        if (!overlay.isConnected) wrapper.append(overlay);
+        switch (mode) {
+          case 'strip':
+            overlay.remove();
+            wrapper.style.marginBottom = '0';
+            parts.footer = footerNode(time);
+            wrapper.after(parts.footer);
+            break;
+          case 'button':
+            root.style.marginBottom = `${REACTION_BUTTON_GAP_PX}px`;
+            parts.button = el('button', 'chip-x react-btn-x', '👍');
+            bubble.append(parts.button);
+            break;
+          default:
+            break;
+        }
+      };
+
+      const reactionBoxes = {
+        strip: document.getElementById('reactions'),
+        button: document.getElementById('reaction-btn'),
+      };
+      for (const [mode, box] of Object.entries(reactionBoxes)) {
+        const other = mode === 'strip' ? reactionBoxes.button : reactionBoxes.strip;
+        box.onchange = () => {
+          const parts = box.checked ? lastMediaParts : reactedParts;
+          if (!parts) {
+            box.checked = false;
+            return;
+          }
+          if (box.checked) other.checked = false;
+          if (reactedParts && reactedParts !== parts)
+            applyReactions(reactedParts, 'none');
+          reactedParts = box.checked ? parts : null;
+          applyReactions(parts, box.checked ? mode : 'none');
+        };
+      }
+
+      /**
        * Место под картинку — как в amo: источник вписан в 420×420 без увеличения, размер —
        * inline-стилем контейнера над картинкой и атрибутами `width` / `height` у `img`. Пока
        * файл «скачивается», в контейнере — заливка со спиннером, а подложка — сплошной блок;
@@ -1139,28 +1379,39 @@
           { 'data-photo-backdrop': true }
         );
         const time = new Date().toTimeString().slice(0, 5);
-        message(
-          [
+        const overlay = el('span', 'absolute right-1 bottom-1 h-4.5 time-x', `${time} ✓`);
+        const wrapper = mark(
+          el(
+            'div',
+            'media_wrapper-x media_wrapper_photo-x -m-1',
             mark(
               el(
-                'div',
-                'media_wrapper-x media_wrapper_photo-x -m-1',
-                mark(
-                  el(
-                    'button',
-                    'photo_media_container-x message_photo_media-x relative',
-                    place,
-                    backdrop
-                  ),
-                  { 'data-feed-photo': true }
-                ),
-                el('span', 'absolute right-1 bottom-1 h-4.5 time-x', `${time} ✓`)
+                'button',
+                'photo_media_container-x message_photo_media-x relative',
+                place,
+                backdrop
               ),
-              { 'data-feed-media': 'photo' }
+              { 'data-feed-photo': true }
             ),
-          ],
-          { isReply: Boolean(quote), quote, meta: { file, name } }
+            overlay
+          ),
+          { 'data-feed-media': 'photo' }
         );
+        const root = message([wrapper], {
+          isReply: Boolean(quote),
+          quote,
+          meta: { file, name },
+        });
+        lastMediaParts = {
+          root,
+          wrapper,
+          overlay,
+          content: wrapper.parentElement,
+          bubble: wrapper.parentElement.parentElement,
+          time,
+          footer: null,
+          button: null,
+        };
 
         await new Promise((r) =>
           setTimeout(
@@ -1684,6 +1935,14 @@
         const LEAVE_MS = 300;
         const REENTER_MS = 300;
         const HISTORY_ROWS = 40;
+        /**
+         * Стороны GIF из поиска: 100–130 px — подвал с чипами шире картинки.
+         */
+        const GIF_SIDES = [
+          [120, 90],
+          [100, 100],
+          [130, 130],
+        ];
         const HISTORY_SIDES = [
           [512, 512],
           [512, 256],
@@ -1794,6 +2053,8 @@
           $('queue').closest('label'),
           $('reply-missing').closest('label'),
           $('slow-clear').closest('label'),
+          $('reactions').closest('label'),
+          $('reaction-btn').closest('label'),
         ]) {
           node.hidden = true;
         }
@@ -2080,6 +2341,13 @@
           );
         };
 
+        /**
+         * Полоса реакций — подвал с чипами: у картинки он заменяет оверлей времени. Единственная
+         * кнопка реакции личного чата подвала не создаёт, хотя `row.reactions` у строки заполнен.
+         */
+        const hasReactionStrip = (entry) =>
+          entry.row.reactions.length > 0 && !entry.isReactionButton;
+
         const mediaNode = (entry) => {
           const { media, uploading } = entry.row;
           const box = pictureBox(media.w, media.h);
@@ -2119,13 +2387,15 @@
           );
           return h(
             'div',
-            { class: 'hw-media' },
+            { 'data-media-wrapper': '', class: 'hw-media' },
             boxNode,
             !entry.row.text &&
+              !hasReactionStrip(entry) &&
               h(
                 'span',
                 { 'data-media-time': 'over', class: 'hw-media-time' },
-                `${entry.time} ✓`
+                entry.time,
+                h('i', { class: 'hw-status' }, '✓')
               )
           );
         };
@@ -2174,21 +2444,71 @@
             );
           } else if (row.media) {
             const media = mediaNode(entry);
-            media.style.margin = `${hasHead ? HEAD_GAP_PX : -MEDIA_BLEED_PX}px -${MEDIA_BLEED_PX}px ${row.text ? 6 : -MEDIA_BLEED_PX}px`;
+            const mediaBottomPx = row.text
+              ? 6
+              : hasReactionStrip(entry)
+                ? 0
+                : -MEDIA_BLEED_PX;
+            media.style.margin = `${hasHead ? HEAD_GAP_PX : -MEDIA_BLEED_PX}px -${MEDIA_BLEED_PX}px ${mediaBottomPx}px`;
             bubble.append(media);
           }
           if (row.text)
             bubble.append(h('div', { class: 'whitespace-pre-wrap' }, row.text));
+          /**
+           * Подвал — дерево страницы: `div` со списком чипов и последний `span` времени без
+           * своего атрибута; список — `ul[data-reaction-list]`, чип — `li[data-emoji] > button`,
+           * хвост списка — `li[data-reaction-tail]` с «+».
+           */
+          const hasStrip = hasReactionStrip(entry);
           bubble.append(
             h(
-              'div',
+              'span',
               { 'data-amo-bubble-foot': '', class: 'hw-foot' },
-              ...row.reactions.map(({ emoji, count }) =>
-                h('span', { class: 'hw-reaction' }, `${emoji} ${count}`)
-              ),
-              (!row.media || row.text || row.deleted) && h('span', {}, entry.time)
+              hasStrip &&
+                h(
+                  'div',
+                  { class: 'hw-chips' },
+                  h(
+                    'ul',
+                    { 'data-reaction-list': '', class: 'hw-chip-list' },
+                    ...row.reactions.map(({ emoji, count }) =>
+                      h(
+                        'li',
+                        { 'data-emoji': emoji },
+                        h('button', { type: 'button' }, `${emoji} ${count}`)
+                      )
+                    ),
+                    h(
+                      'li',
+                      { 'data-reaction-tail': '' },
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          'aria-label': t('Добавить реакцию', 'Add reaction'),
+                        },
+                        '+'
+                      )
+                    )
+                  )
+                ),
+              (!row.media || row.text || row.deleted || hasStrip) &&
+                h('span', {}, entry.time, row.mine && h('i', { class: 'hw-status' }, '✓'))
             )
           );
+          if (entry.isReactionButton) {
+            bubble.append(
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'hw-react-btn',
+                  'aria-label': t('Реакция', 'Reaction'),
+                },
+                '👍'
+              )
+            );
+          }
           const wrapper = h('div', {
             class: `relative flex${row.mine ? ' flex-row-reverse' : ''} hw-wrapper`,
           });
@@ -2221,7 +2541,10 @@
               'data-amo-lead': '',
               'data-amo-tail': '',
               class: 'hw-feed-row',
-              style: { justifyContent: row.mine ? 'flex-end' : 'flex-start' },
+              style: {
+                justifyContent: row.mine ? 'flex-end' : 'flex-start',
+                marginBottom: entry.isReactionButton ? `${REACTION_BUTTON_GAP_PX}px` : '',
+              },
             },
             wrapper
           );
@@ -2861,21 +3184,48 @@
         };
         $('w-editing').onchange = () => setEditing(isChecked('w-editing'));
 
+        /**
+         * Реакции последней строки с картинкой: `strip` — два чипа в подвале, `button` — одна
+         * кнопка реакции личного чата (`row.reactions` заполнен и там, но подвала нет).
+         * Переключатели исключают друг друга; снятие возвращает строку без реакций.
+         */
         let reactedKey = null;
-        $('w-reaction').onchange = () => {
-          const entry = isChecked('w-reaction')
-            ? lastMediaEntry() || lastEntry(() => true)
-            : entries.get(reactedKey);
-          if (!entry) {
-            $('w-reaction').checked = false;
-            return;
-          }
-          reactedKey = isChecked('w-reaction') ? entry.row.key : null;
+        const WORKER_STRIP = [
+          { emoji: '👍', count: 2 },
+          { emoji: '❤', count: 1 },
+        ];
+        const WORKER_BUTTON = [{ emoji: '👍', count: 1 }];
+        const setReactions = (key, mode) => {
+          const entry = entries.get(key);
+          if (!entry) return;
+          entry.isReactionButton = mode === 'button';
           upsertRow({
             ...entry.row,
-            reactions: reactedKey ? [{ emoji: '👍', count: 1 }] : [],
+            reactions: { none: [], strip: WORKER_STRIP, button: WORKER_BUTTON }[mode],
           });
         };
+        const workerReactionBoxes = {
+          strip: $('w-reaction'),
+          button: $('w-reaction-btn'),
+        };
+        for (const [mode, box] of Object.entries(workerReactionBoxes)) {
+          const other =
+            mode === 'strip' ? workerReactionBoxes.button : workerReactionBoxes.strip;
+          box.onchange = () => {
+            const entry = box.checked
+              ? lastMediaEntry() || lastEntry(() => true)
+              : entries.get(reactedKey);
+            if (!entry) {
+              box.checked = false;
+              return;
+            }
+            if (box.checked) other.checked = false;
+            if (reactedKey && reactedKey !== entry.row.key)
+              setReactions(reactedKey, 'none');
+            reactedKey = box.checked ? entry.row.key : null;
+            setReactions(entry.row.key, box.checked ? mode : 'none');
+          };
+        }
 
         $('w-delete').onclick = () => {
           const entry = lastEntry(() => true);
@@ -2914,6 +3264,30 @@
           );
         };
 
+        /**
+         * Строка с картинкой своих сторон в конец ленты — цель переключателей реакций; направление и
+         * шапка — по переключателям «входящее» и «с именем автора». Видна и снаружи как
+         * `workerHarness.addMedia`, чтобы сценарии с узкими сторонами не зависели от истории.
+         */
+        const addMedia = async (name, width, height, fields = {}) => {
+          const bytes = await drawSample({ width, height });
+          return addServerRow(
+            {
+              media: { kind: 'photo', name, w: width, h: height, size: bytes.size },
+              ...fields,
+            },
+            bytes
+          );
+        };
+
+        /**
+         * GIF из поиска 120×90 с маркером `.k-gif.` в конце ленты.
+         */
+        $('w-gif').onclick = () => {
+          const [width, height] = GIF_SIDES[0];
+          addMedia('cat.amostk.k-gif.gif', width, height);
+        };
+
         $('reply').onclick = () => {
           const source = lastMediaEntry();
           if (source)
@@ -2925,7 +3299,7 @@
 
         /**
          * История: строки «с сервера» над лентой — текст, стикеры четырёх пропорций с маркером в
-         * имени и фото без маркера; лента остаётся у низа. Направление медиа-строк чередуется по
+         * имени, GIF из поиска 100–130 px (`.k-gif.`) и фото без маркера; лента остаётся у низа. Направление медиа-строк чередуется по
          * своему счёту, а не по чётности индекса: она у них всегда одна, и все были бы входящими.
          */
         $('w-history').onclick = async () => {
@@ -2940,6 +3314,18 @@
               const media = {
                 kind: 'photo',
                 name: `${index}.amostk.k-sticker.gif`,
+                w: width,
+                h: height,
+                size: bytes.size,
+              };
+              rows.push([{ mine, media }, bytes]);
+            } else if (index % 8 === 7) {
+              const mine = (index >> 3) % 2 === 0;
+              const [width, height] = GIF_SIDES[(index >> 3) % GIF_SIDES.length];
+              const bytes = await drawSample({ width, height });
+              const media = {
+                kind: 'photo',
+                name: `${index}.amostk.k-gif.gif`,
                 w: width,
                 h: height,
                 size: bytes.size,
@@ -3001,7 +3387,7 @@
         mountComposer();
         syncDown();
         if (coreMissed.checked) startCore();
-        return { startCore };
+        return { startCore, addMedia };
       };
       const workerHarness = isWorkerMarkup ? mountWorkerHarness() : null;
     </script>
