@@ -194,7 +194,7 @@ export const stableMarkup: AmoMarkup = {
       gifBox: PHOTO,
       glide: null,
       mediaStill: null,
-      foot: null,
+      foot: `${FOOTER} [data-feed-reaction-chip]`,
       timePlate: TOKEN_TIME_PLATE,
     },
   },

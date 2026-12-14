@@ -232,17 +232,22 @@ describe('messageCss: подвал с реакциями', () => {
     });
   });
 
-  describe('прежняя: фон обёртки чипа под цвет пузыря', () => {
-    const { foot, time } = legacyMarkup.message.reactions;
+  describe('фон обёртки чипа под цвет пузыря', () => {
+    it.each([
+      ['стабильная', stableMarkup, '[data-feed-reaction-chip]'],
+      ['прежняя', legacyMarkup, '[class*="reaction_chip-"]'],
+    ])(
+      '%s: снимает фон обёртки чипа в нашем подвале, и против анимации подсветки',
+      (_name, markup, chip) => {
+        const { foot, time } = markup.message.reactions;
+        const footer = time.replace(/ > span:last-of-type$/, '');
 
-    it('снимает фон обёртки чипа в нашем подвале, и против анимации подсветки', () => {
-      const footer = time.replace(/ > span:last-of-type$/, '');
-
-      expect(foot).toBe(`${footer} [class*="reaction_chip-"]`);
-      expect(bodiesOf(cssOf(legacyMarkup), foot || '')).toEqual([
-        '  background: none !important;',
-      ]);
-    });
+        expect(foot).toBe(`${footer} ${chip}`);
+        expect(bodiesOf(cssOf(markup), foot || '')).toEqual([
+          '  background: none !important;',
+        ]);
+      }
+    );
   });
 
   describe('Worker-версия: слой .amo-glide первым ребёнком пузыря', () => {
