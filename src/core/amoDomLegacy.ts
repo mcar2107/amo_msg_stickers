@@ -152,6 +152,11 @@ const OUR_MEDIA_PATH = `${MEDIA_PATH}:has(${OUR_IMG_SELECTOR})`;
  */
 const FOOTER_SELECTOR = `${OUR_MEDIA_PATH} + div.z-\\[25\\]`;
 
+/**
+ * Исходящее сообщение — класс на корне.
+ */
+const OUTGOING = '[class*="is_outgoing-"]';
+
 export const legacyMarkup: AmoMarkup = {
   ...shownCompose(isShown),
   findComposers,
@@ -206,12 +211,12 @@ export const legacyMarkup: AmoMarkup = {
      * Направление сообщения — класс на корне: у исходящего плашка слева от картинки, у
      * входящего — справа.
      */
-    outgoing: '[class*="is_outgoing-"]',
+    outgoing: OUTGOING,
 
     /**
      * Входящее под заголовком автора — в его ряду рядом с пузырём ещё и аватар.
      */
-    withAvatar: '[class*="message_with_user-"]:not([class*="is_outgoing-"])',
+    withAvatar: `[class*="message_with_user-"]:not(${OUTGOING})`,
     headedMedia: null,
     quoteSurface: TOKEN_QUOTE_SURFACE,
     quoteSpacing: TOKEN_QUOTE_SPACING,
@@ -223,7 +228,7 @@ export const legacyMarkup: AmoMarkup = {
      */
     reactions: {
       time: `${FOOTER_SELECTOR} > span:last-of-type`,
-      outgoingMedia: `[class*="is_outgoing-"]${OUR_MEDIA_PATH}`,
+      outgoingMedia: `${OUTGOING}${OUR_MEDIA_PATH}`,
       gifBox: `${OUR_MEDIA_PATH} > ${MEDIA_CONTAINER_SELECTOR}`,
       glide: null,
       mediaStill: null,
