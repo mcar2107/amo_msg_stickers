@@ -11,7 +11,11 @@ import type {
   Composer,
   ShownNode,
 } from './amoDom.types';
-import { TOKEN_QUOTE_SPACING, TOKEN_QUOTE_SURFACE } from './amoDomStyle';
+import {
+  TOKEN_QUOTE_SPACING,
+  TOKEN_QUOTE_SURFACE,
+  TOKEN_TIME_PLATE,
+} from './amoDomStyle';
 import { MARKER_NAME_PART, STICKER_NAME_PART } from './fileName';
 
 /**
@@ -37,11 +41,13 @@ const VISIBLE_ATTR = 'data-visible';
 const MESSAGE = `[${STABLE_MESSAGE_ATTR}]:not([data-forwarded])`;
 
 /**
- * Медиа без подписи и пересылки. `:only-child` отсекает футер с реакциями списком: он лежит в
- * обёртке содержимого рядом с медиа, и такое сообщение остаётся в пузыре.
+ * Медиа без подписи и пересылки: единственный ребёнок обёртки содержимого или первый из двух.
+ * Вторым ребёнком у медиа без подписи бывает только подвал с реакциями (подпись ставит на
+ * обёртку `data-with-text`, и такие обёртки исключены отдельно): сообщение с подвалом остаётся
+ * стикером, а с подписью, пересылкой и прочим вторым ребёнком — в пузыре.
  */
 const MEDIA =
-  '[data-feed-media="photo"]:only-child:not([data-forwarded]):not([data-with-text])';
+  '[data-feed-media="photo"]:is(:only-child, :first-child:nth-last-child(2)):not([data-forwarded]):not([data-with-text])';
 
 /**
  * Наш контейнер картинки узнаётся по имени файла на нём самом: атрибут стоит и в заглушке, пока
@@ -60,6 +66,14 @@ const ROW = `${MESSAGE} > [data-feed-row]`;
 const BUBBLE = `${ROW} > [data-feed-bubble]:has(> ${OUR_CONTENT})`;
 const PHOTO = `${BUBBLE} > [data-feed-content] > ${MEDIA} > [data-feed-photo]`;
 const STICKER_FRAME_PATH = `${PHOTO} > ${STICKER_FRAME}`;
+
+/**
+ * Подвал с реакциями сразу за обёрткой медиа нашего сообщения: чипы слева, время и статус
+ * справа. `[data-feed-footer]` и `[data-delivery-status]` — контракт атрибутов страницы.
+ */
+const FOOTER = `${BUBBLE} > [data-feed-content] > ${MEDIA} + [data-feed-footer]`;
+
+const OUTGOING = '[data-outgoing]';
 
 const REPLY_MESSAGE = `${MESSAGE}[data-with-reply]`;
 const REPLY_BUBBLE = `${REPLY_MESSAGE} > [data-feed-row] > [data-feed-bubble]:has(> ${OUR_CONTENT})`;
@@ -163,10 +177,21 @@ export const stableMarkup: AmoMarkup = {
     gifQuote: `${QUOTE}:not(:has(+ ${STICKER_CONTENT}))`,
     replyRow: `${REPLY_MESSAGE} > [data-feed-row]:has(> [data-feed-bubble] > ${OUR_CONTENT})`,
     replyControls: `${REPLY_BUBBLE} > [data-feed-controls]`,
-    outgoing: '[data-outgoing]',
+    outgoing: OUTGOING,
     withAvatar: '[data-with-author]:not([data-outgoing])',
     headedMedia: null,
     quoteSurface: TOKEN_QUOTE_SURFACE,
     quoteSpacing: TOKEN_QUOTE_SPACING,
+
+    /**
+     * Время — последний `span` подвала, статус `[data-delivery-status]` лежит внутри него.
+     * Исходящее — признак на корне сообщения.
+     */
+    reactions: {
+      time: `${FOOTER} > span:last-of-type`,
+      outgoingMedia: `${OUTGOING}${BUBBLE} > [data-feed-content] > ${MEDIA}`,
+      glide: null,
+      timePlate: TOKEN_TIME_PLATE,
+    },
   },
 };

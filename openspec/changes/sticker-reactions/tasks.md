@@ -9,20 +9,20 @@
 
 ## 2. Цели стиля и CSS
 
-- [ ] 2.1 `src/core/amoDom.types.ts`: поле `reactions` в `MessageSelectors`, типы `TimePlate` и `PlateTone` с jsdoc на
+- [x] 2.1 `src/core/amoDom.types.ts`: поле `reactions` в `MessageSelectors`, типы `TimePlate` и `PlateTone` с jsdoc на
   полях (design, решение 3); проверка — `pnpm typecheck` падает только на разметках без поля
-- [ ] 2.2 `src/core/amoDomStyle.ts`: правила `reactions` в `messageCss` — прижатие картинки исходящего, плашка
+- [x] 2.2 `src/core/amoDomStyle.ts`: правила `reactions` в `messageCss` — прижатие картинки исходящего, плашка
   времени по теме и направлению (`light`/`dark` × `incoming`/`outgoing`, `html.dark`), переменная цвета статуса из
   `delivery`, скрытие слоя анимации; `TOKEN_TIME_PLATE` из токенов `tailwind.config.ts` по таблице design без
   hex-литералов; jsdoc `messageCss` — время в подвале получает плашку; проверка — `pnpm typecheck`, `pnpm lint`
-- [ ] 2.3 `src/core/amoDomStable.ts`: `:only-child` медиа → `:is(:only-child, :first-child:nth-last-child(2))` и
+- [x] 2.3 `src/core/amoDomStable.ts`: `:only-child` медиа → `:is(:only-child, :first-child:nth-last-child(2))` и
   jsdoc `MEDIA`; `reactions.time` — последний `span` (`[data-delivery-status]` — внутри него, сверить по стенду)
   `[data-feed-footer]` после нашей обёртки медиа, `outgoingMedia` от `[data-outgoing]`, `glide: null` (design,
   решение 2); проверка — `pnpm typecheck`
-- [ ] 2.4 `src/core/amoDomLegacy.ts`: то же для `MEDIA_SELECTOR`; подвал — за нашей обёрткой медиа, в субъекте —
+- [x] 2.4 `src/core/amoDomLegacy.ts`: то же для `MEDIA_SELECTOR`; подвал — за нашей обёрткой медиа, в субъекте —
   устойчивый класс подвала по вёрстке прежней разметки, без него — `div` с записью в журнал; `outgoingMedia` от
   `[class*="is_outgoing-"]`, `glide: null`; проверка — `pnpm typecheck`
-- [ ] 2.5 `src/core/amoDomWorker.ts`: `time` — последний `span` `${ROW} ${BUBBLE} > [data-amo-bubble-foot] > div`,
+- [x] 2.5 `src/core/amoDomWorker.ts`: `time` — последний `span` `${ROW} ${BUBBLE} > [data-amo-bubble-foot] > div`,
   `outgoingMedia` — `${ROW} ${BUBBLE}.amo-bubble-out > [data-media-wrapper]`, `glide` — `${ROW} ${BUBBLE} >
   .amo-glide`, плашка — `--amo-media-plate` / `--amo-media-plate-fg`, `dark: null`, `delivery:
   var(--amo-color-media-plate-delivery)`; без новых `:has()`; jsdoc `ROW` без «реакций»; проверка — `pnpm typecheck`,

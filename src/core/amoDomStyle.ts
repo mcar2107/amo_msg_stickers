@@ -7,11 +7,14 @@ import { tailwindConfig } from '../../tailwind.config';
 
 import type {
   MessageSelectors,
+  PlateTone,
+  PlateTones,
   QuoteLayout,
   QuoteRoom,
   QuoteSpacing,
   QuoteSurface,
   StickerSizing,
+  TimePlate,
 } from './amoDom.types';
 
 /**
@@ -44,6 +47,30 @@ export const TOKEN_QUOTE_SURFACE: QuoteSurface = {
   },
   radius: borderRadius.lgx,
   shadow: boxShadow.md,
+};
+
+/**
+ * Плашка времени в подвале с реакциями в стабильной и прежней разметках — цвета оверлея времени
+ * на картинке: светлая тема — `gray-10` с 55 % непрозрачности и `white-0` у обоих направлений;
+ * тёмная (класс `dark` на `<html>`) — у входящего `black-60` и `white-0`, у исходящего
+ * `beige-80` и `beige-60`. Статус красится цветом плашки.
+ */
+export const TOKEN_TIME_PLATE: TimePlate = {
+  light: {
+    incoming: {
+      background: `color-mix(in srgb, ${colors.gray[10]} 55%, transparent)`,
+      color: colors.white[0],
+    },
+    outgoing: {
+      background: `color-mix(in srgb, ${colors.gray[10]} 55%, transparent)`,
+      color: colors.white[0],
+    },
+  },
+  dark: {
+    incoming: { background: colors.black[60], color: colors.white[0] },
+    outgoing: { background: colors.beige[80], color: colors.beige[60] },
+  },
+  delivery: null,
 };
 
 /**
@@ -304,6 +331,78 @@ const darkQuoteCss = (selector: string, background: string | undefined) => {
 };
 
 /**
+ * @param selector — селектор плашки
+ * @param tone — цвета плашки
+ * @returns правило цветов с переводом строки
+ */
+const plateToneCss = (selector: string, { background, color }: PlateTone) => {
+  return `${selector} {
+  background: ${background};
+  color: ${color};
+  fill: ${color};
+}
+`;
+};
+
+/**
+ * @param glide — слой фона пузыря на время анимации; null — анимации нет
+ * @returns CSS скрытия слоя с переводом строки или пустая строка
+ */
+const glideCss = (glide: string | null) => {
+  if (!glide) return '';
+
+  return `${glide} {
+  display: none;
+}
+`;
+};
+
+/**
+ * Правила цветов плашки по направлению. Правило исходящего не пишется, когда его цвета равны
+ * цветам входящего: переменные страницы уже несут направление, а приставка исходящего в
+ * Worker-версии — `:has()` на каждой строке ленты.
+ *
+ * @param time — время в подвале
+ * @param outgoing — приставка исходящего сообщения
+ * @param tones — цвета плашки по направлению
+ * @param themePrefix — приставка темы с пробелом или пустая строка
+ * @returns правила цветов с переводом строки
+ */
+const plateTonesCss = (
+  time: string,
+  outgoing: string,
+  { incoming, outgoing: out }: PlateTones,
+  themePrefix: string
+) => {
+  const isSame = incoming.background === out.background && incoming.color === out.color;
+  const outgoingCss = isSame ? '' : plateToneCss(`${themePrefix}${outgoing}${time}`, out);
+
+  return `${plateToneCss(`${themePrefix}${time}`, incoming)}${outgoingCss}`;
+};
+
+/**
+ * Плашка времени и статуса в подвале с реакциями: фон и цвет по теме и направлению, скругление и
+ * размытие фона, как у оверлея времени на картинке.
+ *
+ * @param time — время в подвале
+ * @param outgoing — приставка исходящего сообщения
+ * @param plate — цвета плашки
+ * @returns CSS плашки с переводом строки
+ */
+const timePlateCss = (time: string, outgoing: string, plate: TimePlate) => {
+  const { light, dark, delivery } = plate;
+  const deliveryCss = delivery ? `  --amo-color-delivery: ${delivery};\n` : '';
+  const darkCss = dark ? plateTonesCss(time, outgoing, dark, 'html.dark ') : '';
+
+  return `${time} {
+  padding: 2px 6px;
+  border-radius: ${borderRadius.lgx};
+  backdrop-filter: blur(4px);
+${deliveryCss}}
+${plateTonesCss(time, outgoing, light, '')}${darkCss}`;
+};
+
+/**
  * Ответ нашей картинкой — тоже своё сообщение: картинка выглядит как без ответа, а цитата
  * выносится плашкой рядом с ней, как в Telegram. У сообщения под заголовком автора
  * скрывается строка имени.
@@ -316,6 +415,11 @@ const darkQuoteCss = (selector: string, background: string | undefined) => {
  * Слой со спиннером поверх стикера — без заливки: стикер прозрачный, и сплошной серый слой amo,
  * пока файл скачивается или отправляется, выглядел бы серым блоком вместо стикера. Спиннер
  * остаётся.
+ *
+ * Подвал с реакциями (групповой чат, канал) уносит время и статус с картинки в себя: время в
+ * подвале получает плашку цвета оверлея картинки, иначе на обоях чата оно не читается. У
+ * исходящего картинка прижата к правому краю ряда: подвал может сделать пузырь шире неё. Слой
+ * фона пузыря, который страница кладёт на время анимации, скрыт — под стикером пузыря нет.
  *
  * @param selectors — цели стиля одной разметки amo
  * @returns CSS своих сообщений в этой разметке
@@ -337,6 +441,7 @@ export const messageCss = (selectors: MessageSelectors) => {
     quoteSurface,
     quoteSpacing,
     headedMedia,
+    reactions,
   } = selectors;
   const gapPx = quoteGapOf(quoteSpacing);
 
@@ -389,5 +494,8 @@ ${replyControls} {
   top: auto;
   bottom: 0;
 }
-`;
+${reactions.outgoingMedia} {
+  justify-content: flex-end;
+}
+${timePlateCss(reactions.time, outgoing, reactions.timePlate)}${glideCss(reactions.glide)}`;
 };

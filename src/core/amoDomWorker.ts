@@ -21,6 +21,7 @@ import type {
   ComposeMarkup,
   Composer,
   MessageSelectors,
+  PlateTone,
   QuoteSpacing,
   QuoteSurface,
 } from './amoDom.types';
@@ -155,7 +156,7 @@ const findComposers = (root: ParentNode): Composer[] => {
 
 /**
  * Своё сообщение в ленте — строка `[data-key]`, которую пометил агент в мире страницы: имени
- * файла в DOM этой версии нет. Пересылку, подпись и реакции агент не помечает, поэтому
+ * файла в DOM этой версии нет. Пересылку, подпись и адресата агент не помечает, поэтому
  * селекторы их не проверяют. Вид — точным значением атрибута, а не подстрокой имени.
  */
 const ROW = `[${MARK_KIND_ATTR}]`;
@@ -184,6 +185,19 @@ const QUOTE_BLOCK = `${BUBBLE} > .pt-1:has(> ${QUOTE})`;
  * строка имени автора, после содержимого — полоса панели действий при наведении.
  */
 const BUBBLE_FRAME = '[data-amo-bubble-frame]';
+
+/**
+ * Подвал пузыря со списком реакций и временем.
+ */
+const FOOT = '[data-amo-bubble-foot]';
+
+/**
+ * Плашка времени — переменные пузыря страницы, те же, что у оверлея времени на картинке.
+ */
+const MEDIA_PLATE: PlateTone = {
+  background: 'var(--amo-media-plate)',
+  color: 'var(--amo-media-plate-fg)',
+};
 
 /**
  * Признаки по содержимому строки — `:has()` на самой помеченной строке: атрибут в субъекте
@@ -270,6 +284,23 @@ const MESSAGE: MessageSelectors = {
   replyControls: `${ROW}${WITH_REPLY} ${BUBBLE} > ${BUBBLE_FRAME}:not(:first-child)`,
   outgoing: `${ROW}${OUTGOING}`,
   withAvatar: `${ROW}${WITH_AVATAR}`,
+
+  /**
+   * Время — последний `span` подвала `[data-amo-bubble-foot]`, у списка чипов в нём — `div`.
+   * Плашка — из переменных пузыря страницы: они уже несут направление и тему, поэтому цвета
+   * одни для обоих направлений. Слой `.amo-glide` — фон пузыря на время анимации роста; копии
+   * отживших частей (`.amo-glide-ghost`) этого класса не носят и остаются видны.
+   */
+  reactions: {
+    time: `${ROW} ${BUBBLE} > ${FOOT} > span:last-of-type`,
+    outgoingMedia: `${ROW} ${BUBBLE}.amo-bubble-out > [data-media-wrapper]`,
+    glide: `${ROW} ${BUBBLE} > .amo-glide`,
+    timePlate: {
+      light: { incoming: MEDIA_PLATE, outgoing: MEDIA_PLATE },
+      dark: null,
+      delivery: 'var(--amo-color-media-plate-delivery)',
+    },
+  },
 };
 
 export const workerMarkup: AmoMarkup = {

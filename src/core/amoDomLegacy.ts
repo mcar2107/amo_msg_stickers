@@ -13,7 +13,11 @@ import {
   STABLE_COMPOSE_INPUT_ATTR,
   STABLE_MESSAGE_ATTR,
 } from './amoDomStable';
-import { TOKEN_QUOTE_SPACING, TOKEN_QUOTE_SURFACE } from './amoDomStyle';
+import {
+  TOKEN_QUOTE_SPACING,
+  TOKEN_QUOTE_SURFACE,
+  TOKEN_TIME_PLATE,
+} from './amoDomStyle';
 import { MARKER_NAME_PART, STICKER_NAME_PART } from './fileName';
 
 const EDITABLE_SELECTOR = `div[contenteditable="true"][aria-placeholder]:not([${STABLE_COMPOSE_INPUT_ATTR}])`;
@@ -90,11 +94,12 @@ const findComposers = (root: ParentNode): Composer[] => {
 const MESSAGE_SELECTOR = `[id^="message+"]:not([${STABLE_MESSAGE_ATTR}]):not(:has(> div > div > div:first-child:not([class]) > div))`;
 
 /**
- * Обёртка медиа ленты. `:only-child` отсекает подпись и футер с реакциями, `forwarded-` —
- * пересылку, `media_wrapper_with_text-` — медиа с текстом: такие сообщения остаются в пузыре.
+ * Обёртка медиа ленты: единственный ребёнок обёртки содержимого или первый из двух — вторым
+ * бывает подвал с реакциями. `media_wrapper_with_text-` отсекает подпись, `forwarded-` —
+ * пересылку: такие сообщения остаются в пузыре.
  */
 const MEDIA_SELECTOR =
-  '[class*="media_wrapper_photo-"]:only-child:not([class*="forwarded-"]):not([class*="media_wrapper_with_text-"])';
+  '[class*="media_wrapper_photo-"]:is(:only-child, :first-child:nth-last-child(2)):not([class*="forwarded-"]):not([class*="media_wrapper_with_text-"])';
 
 const MEDIA_CONTAINER_SELECTOR = '[class*="photo_media_container-"]';
 const OUR_IMG_SELECTOR = `img[alt*="${MARKER_NAME_PART}"]`;
@@ -131,6 +136,18 @@ const QUOTE_SELECTOR = `${REPLY_BUBBLE_SELECTOR} > div${QUOTE_CLASS_SELECTOR}:no
  * Кнопка медиа стикера: её `div` задаёт место под картинку, `img` — сам стикер.
  */
 const STICKER_SELECTOR = `${MEDIA_PATH} > ${MEDIA_CONTAINER_SELECTOR}:has(> div > ${STICKER_IMG_SELECTOR})`;
+
+/**
+ * Наша обёртка медиа: путь от корня сообщения с нашей картинкой внутри.
+ */
+const OUR_MEDIA_PATH = `${MEDIA_PATH}:has(${OUR_IMG_SELECTOR})`;
+
+/**
+ * Подвал с реакциями — `div` сразу за нашей обёрткой медиа. Устойчивого класса у его вёрстки в
+ * прежней разметке не подтверждено, поэтому в субъекте голый `div`; `:has()` в субъекте нет,
+ * так что правило остаётся дешёвым.
+ */
+const FOOTER_SELECTOR = `${OUR_MEDIA_PATH} + div`;
 
 export const legacyMarkup: AmoMarkup = {
   ...shownCompose(isShown),
@@ -195,5 +212,15 @@ export const legacyMarkup: AmoMarkup = {
     headedMedia: null,
     quoteSurface: TOKEN_QUOTE_SURFACE,
     quoteSpacing: TOKEN_QUOTE_SPACING,
+
+    /**
+     * Время — последний `span` подвала. Исходящее — класс на корне сообщения.
+     */
+    reactions: {
+      time: `${FOOTER_SELECTOR} > span:last-of-type`,
+      outgoingMedia: `[class*="is_outgoing-"]${OUR_MEDIA_PATH}`,
+      glide: null,
+      timePlate: TOKEN_TIME_PLATE,
+    },
   },
 };
