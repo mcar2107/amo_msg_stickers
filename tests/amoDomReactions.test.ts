@@ -153,7 +153,9 @@ describe('messageCss: подвал с реакциями', () => {
 
       expect(tone).toContain(`color-mix(in srgb, ${colors.gray[10]} 55%, transparent)`);
       expect(tone).toContain(`color: ${colors.white[0]};`);
-      // Цвета исходящего равны входящему — отдельное правило не пишется.
+      /**
+       * Цвета исходящего равны входящему — отдельное правило не пишется.
+       */
       expect(toneOf(`${outgoing}${time}`)).toEqual([]);
     });
 
@@ -302,7 +304,9 @@ describe('messageCss: подвал с реакциями', () => {
       (_name, markup, root, out) => {
         const { time, outgoingMedia } = markup.message.reactions;
 
-        // Приставка исходящего присоединяется к корню без пробела — время обязано с него начинаться.
+        /**
+         * Приставка исходящего присоединяется к корню без пробела — время обязано с него начинаться.
+         */
         expect(time.startsWith(root)).toBe(true);
         expect(outgoingMedia).toContain(out);
       }
