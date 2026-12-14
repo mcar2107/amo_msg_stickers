@@ -259,6 +259,8 @@ const writesIn = (node: FakeFeedNode): number => {
 
 const NO_MARK = { kind: null, w: '', h: '' };
 
+const REACTIONS = [{ emoji: '👍', count: 1 }];
+
 describe('markRows', () => {
   it('стикер: вид на строке, стороны на коробке медиа, без имени файла', () => {
     const node = rowNode('k1');
@@ -306,7 +308,12 @@ describe('markRows', () => {
     ['подпись с разметкой', { blocks: [{ kind: 'p' }] }],
     ['адресат', { to: { id: 'u1', name: 'Анна', kind: 'user' } }],
     ['адресат @all', { to: { id: '', name: '', kind: 'all' } }],
-    ['реакция', { reactions: [{ emoji: '👍', count: 1 }] }],
+    ['пересылка с реакцией', { forwardedFrom: 'Анна', reactions: REACTIONS }],
+    ['подпись с реакцией', { text: 'привет', reactions: REACTIONS }],
+    [
+      'адресат с реакцией',
+      { to: { id: 'u1', name: 'Анна', kind: 'user' }, reactions: REACTIONS },
+    ],
     ['не фото', { media: { kind: 'video', name: STICKER_NAME, w: 512, h: 512 } }],
     ['без сторон', { media: { kind: 'photo', name: STICKER_NAME, w: 0, h: 512 } }],
     ['удалённое', { media: null }],
@@ -352,16 +359,27 @@ describe('markRows', () => {
     expect(writesIn(node)).toBe(first);
   });
 
-  it('снятие у строки, получившей реакцию, — по актуальной копии fiber', () => {
+  it('строка с реакциями помечается и получает стороны на коробку', () => {
+    const node = rowNode('k1', { reactions: REACTIONS });
+
+    markRows([node]);
+
+    expect(markOf(node)).toEqual({ kind: 'sticker', w: '512', h: '256' });
+  });
+
+  it('помеченная строка, получившая реакцию, сохраняет пометку и стороны', () => {
     const node = rowNode('k1');
 
     markRows([node]);
-    commit(node, { reactions: [{ emoji: '👍', count: 1 }] });
+    commit(node, { reactions: REACTIONS });
     markRows([node]);
 
-    expect(markOf(node)).toEqual(NO_MARK);
-    expect([...node.attributes.keys()]).toEqual(['data-key']);
-    expect(boxOf(node)?.style.vars.size).toBe(0);
+    expect(markOf(node)).toEqual({ kind: 'sticker', w: '512', h: '256' });
+    expect([...node.attributes.keys()]).toEqual(['data-key', MARK_KIND_ATTR]);
+    expect([...(boxOf(node)?.style.vars.keys() || [])]).toEqual([
+      MARK_WIDTH_VAR,
+      MARK_HEIGHT_VAR,
+    ]);
   });
 
   it('устаревшая копия fiber со стикером не помечает строку, ставшую чужой', () => {
