@@ -274,7 +274,7 @@ describe('messageCss: подвал с реакциями', () => {
         '+ [data-feed-footer] > span:last-of-type'
       );
       expect(legacyMarkup.message.reactions.time).toContain(
-        ':has(img[alt*="amostk."]) + div > span:last-of-type'
+        ':has(img[alt*="amostk."]) + div.z-\\[25\\] > span:last-of-type'
       );
     });
 
