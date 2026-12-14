@@ -371,6 +371,21 @@ const mediaStillCss = (mediaStill: string | null) => {
 };
 
 /**
+ * `!important` — и против анимации подсветки новой реакции: она красит фон той же обёртки.
+ *
+ * @param foot — обёртка чипа с фоном под цвет пузыря; null — фона нет
+ * @returns CSS без фона обёртки с переводом строки или пустая строка
+ */
+const footCss = (foot: string | null) => {
+  if (!foot) return '';
+
+  return `${foot} {
+  background: none !important;
+}
+`;
+};
+
+/**
  * Правила цветов плашки по направлению. Правило исходящего не пишется, когда его цвета равны
  * цветам входящего: переменные страницы уже несут направление, а приставка исходящего в
  * Worker-версии — `:has()` на каждой строке ленты.
@@ -516,5 +531,5 @@ ${reactions.outgoingMedia} {
 ${reactions.gifBox} {
   width: fit-content;
 }
-${timePlateCss(reactions.time, outgoing, reactions.timePlate)}${glideCss(reactions.glide)}${mediaStillCss(reactions.mediaStill)}`;
+${timePlateCss(reactions.time, outgoing, reactions.timePlate)}${glideCss(reactions.glide)}${mediaStillCss(reactions.mediaStill)}${footCss(reactions.foot)}`;
 };

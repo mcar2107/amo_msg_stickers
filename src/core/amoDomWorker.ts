@@ -312,6 +312,7 @@ const MESSAGE: MessageSelectors = {
     gifBox: `${GIF_ROW} ${PHOTO_BOX}`,
     glide: `${ROW} ${BUBBLE} > .amo-glide`,
     mediaStill: `${ROW} ${BUBBLE} > [data-media-wrapper]`,
+    foot: null,
     timePlate: {
       light: { incoming: MEDIA_PLATE, outgoing: MEDIA_PLATE },
       dark: null,

@@ -101,6 +101,7 @@ describe('messageCss: подвал с реакциями', () => {
           gifBox: '.probe-gif',
           glide: '.probe-glide',
           mediaStill: '.probe-still',
+          foot: '.probe-foot',
         },
       };
       const probed = messageCss(probe);
@@ -110,6 +111,19 @@ describe('messageCss: подвал с реакциями', () => {
       expect(bodiesOf(probed, '.probe-time').length).toBeGreaterThan(1);
       expect(bodiesOf(probed, '.probe-glide')).toEqual(['  display: none;']);
       expect(bodiesOf(probed, '.probe-still')).toEqual(['  transform: none !important;']);
+      expect(bodiesOf(probed, '.probe-foot')).toEqual(['  background: none !important;']);
+    });
+
+    it('без foot правило фона обёртки чипа не пишется', () => {
+      const probe: MessageSelectors = {
+        ...markup.message,
+        reactions: { ...reactions, foot: null },
+      };
+
+      expect(messageCss(probe)).not.toMatch(/null|undefined/);
+      expect(rulesOf(messageCss(probe)).length).toBe(
+        rulesOf(css).length - (reactions.foot ? 1 : 0)
+      );
     });
 
     it('без mediaStill правило сдвига не пишется', () => {
@@ -215,6 +229,19 @@ describe('messageCss: подвал с реакциями', () => {
 
       expect(mediaStill).toBe(`${workerMarkup.message.bubble} > [data-media-wrapper]`);
       expect(bodiesOf(css, mediaStill || '')).toEqual(['  transform: none !important;']);
+    });
+  });
+
+  describe('прежняя: фон обёртки чипа под цвет пузыря', () => {
+    const { foot, time } = legacyMarkup.message.reactions;
+
+    it('снимает фон обёртки чипа в нашем подвале, и против анимации подсветки', () => {
+      const footer = time.replace(/ > span:last-of-type$/, '');
+
+      expect(foot).toBe(`${footer} [class*="reaction_chip-"]`);
+      expect(bodiesOf(cssOf(legacyMarkup), foot || '')).toEqual([
+        '  background: none !important;',
+      ]);
     });
   });
 

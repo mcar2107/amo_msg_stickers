@@ -227,6 +227,7 @@ export const legacyMarkup: AmoMarkup = {
       gifBox: `${OUR_MEDIA_PATH} > ${MEDIA_CONTAINER_SELECTOR}`,
       glide: null,
       mediaStill: null,
+      foot: `${FOOTER_SELECTOR} [class*="reaction_chip-"]`,
       timePlate: TOKEN_TIME_PLATE,
     },
   },
