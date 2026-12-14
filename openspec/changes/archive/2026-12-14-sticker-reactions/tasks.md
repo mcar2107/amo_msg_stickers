@@ -16,13 +16,13 @@
   `delivery`, скрытие слоя анимации; `TOKEN_TIME_PLATE` из токенов `tailwind.config.ts` по таблице design без
   hex-литералов; jsdoc `messageCss` — время в подвале получает плашку; проверка — `pnpm typecheck`, `pnpm lint`
 - [x] 2.3 `src/core/amoDomStable.ts`: `:only-child` медиа → `:is(:only-child, :first-child:nth-last-child(2))` и
-  jsdoc `MEDIA`; `reactions.time` — последний `span` (`[data-delivery-status]` — внутри него, сверить по стенду)
+  jsdoc `MEDIA`; `reactions.time` — последний `span` (это и есть `[data-delivery-status]`)
   `[data-feed-footer]` после нашей обёртки медиа, `outgoingMedia` от `[data-outgoing]`, `glide: null` (design,
   решение 2); проверка — `pnpm typecheck`
 - [x] 2.4 `src/core/amoDomLegacy.ts`: то же для `MEDIA_SELECTOR`; подвал — за нашей обёрткой медиа, в субъекте —
   устойчивый класс подвала по вёрстке прежней разметки, без него — `div` с записью в журнал; `outgoingMedia` от
   `[class*="is_outgoing-"]`, `glide: null`; проверка — `pnpm typecheck`
-- [x] 2.5 `src/core/amoDomWorker.ts`: `time` — последний `span` `${ROW} ${BUBBLE} > [data-amo-bubble-foot] > div`,
+- [x] 2.5 `src/core/amoDomWorker.ts`: `time` — `${ROW} ${BUBBLE} > [data-amo-bubble-foot] > span:last-of-type`,
   `outgoingMedia` — `${ROW} ${BUBBLE}.amo-bubble-out > [data-media-wrapper]`, `glide` — `${ROW} ${BUBBLE} >
   .amo-glide`, плашка — `--amo-media-plate` / `--amo-media-plate-fg`, `dark: null`, `delivery:
   var(--amo-color-media-plate-delivery)`; без новых `:has()`; jsdoc `ROW` без «реакций»; проверка — `pnpm typecheck`,
@@ -35,9 +35,10 @@
   `pnpm harness`, стикер без пузыря, чипы и плашка времени под ним, картинка не сдвигается при переключении
 - [x] 3.2 `dev/harness.html`, Worker-версия: `.hw-reaction` заменён деревом страницы (`span[data-amo-bubble-foot]`,
   `ul[data-reaction-list]`, `li[data-emoji]`, последний `span` времени), при реакциях оверлей
-  `[data-media-time="over"]` снимается, нижнее поле обёртки медиа — 0; кнопка реакции личного чата; ширина коробки GIF
-  с подвалом (design, решение 5) — выбор и правило; проверка — `pnpm harness`, те же признаки
-- [x] 3.3 Сценарии дельты спеки на стенде во всех трёх разметках: реакция на исходящий стикер 512×256 (208×104, на
+  `[data-media-time="over"]` снимается, нижнее поле обёртки медиа — 0; кнопка реакции личного чата; проверка —
+  `pnpm harness`, те же признаки
+- [x] 3.3 Ширина коробки GIF с подвалом (design, решение 5) — выбор и правило. Сценарии дельты спеки на стенде во
+  всех трёх разметках: реакция на исходящий стикер 512×256 (208×104, на
   месте), узкий исходящий стикер ≤ 120 px и исходящий GIF 100–130 px с подвалом шире картинки, снятие реакции,
   входящий GIF с двумя реакциями в тёмной теме (плашка входящего — `black-60`), исходящий в тёмной (`beige-80`),
   группа под заголовком автора (аватар), стикер-ответ с реакцией в широкой и узкой ленте (плашка цитаты у картинки),
