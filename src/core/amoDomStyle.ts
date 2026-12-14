@@ -358,6 +358,19 @@ const glideCss = (glide: string | null) => {
 };
 
 /**
+ * @param mediaStill — обёртка медиа, которую страница двигает при росте пузыря; null — не двигает
+ * @returns CSS без сдвига обёртки с переводом строки или пустая строка
+ */
+const mediaStillCss = (mediaStill: string | null) => {
+  if (!mediaStill) return '';
+
+  return `${mediaStill} {
+  transform: none !important;
+}
+`;
+};
+
+/**
  * Правила цветов плашки по направлению. Правило исходящего не пишется, когда его цвета равны
  * цветам входящего: переменные страницы уже несут направление, а приставка исходящего в
  * Worker-версии — `:has()` на каждой строке ленты.
@@ -503,5 +516,5 @@ ${reactions.outgoingMedia} {
 ${reactions.gifBox} {
   width: fit-content;
 }
-${timePlateCss(reactions.time, outgoing, reactions.timePlate)}${glideCss(reactions.glide)}`;
+${timePlateCss(reactions.time, outgoing, reactions.timePlate)}${glideCss(reactions.glide)}${mediaStillCss(reactions.mediaStill)}`;
 };

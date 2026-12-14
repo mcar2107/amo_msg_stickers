@@ -193,6 +193,7 @@ export const stableMarkup: AmoMarkup = {
       outgoingMedia: `${OUTGOING}${BUBBLE} > [data-feed-content] > ${MEDIA}`,
       gifBox: PHOTO,
       glide: null,
+      mediaStill: null,
       timePlate: TOKEN_TIME_PLATE,
     },
   },

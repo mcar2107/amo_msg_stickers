@@ -100,6 +100,7 @@ describe('messageCss: подвал с реакциями', () => {
           outgoingMedia: '.probe-media',
           gifBox: '.probe-gif',
           glide: '.probe-glide',
+          mediaStill: '.probe-still',
         },
       };
       const probed = messageCss(probe);
@@ -108,6 +109,19 @@ describe('messageCss: подвал с реакциями', () => {
       expect(bodiesOf(probed, '.probe-gif')).toEqual(['  width: fit-content;']);
       expect(bodiesOf(probed, '.probe-time').length).toBeGreaterThan(1);
       expect(bodiesOf(probed, '.probe-glide')).toEqual(['  display: none;']);
+      expect(bodiesOf(probed, '.probe-still')).toEqual(['  transform: none !important;']);
+    });
+
+    it('без mediaStill правило сдвига не пишется', () => {
+      const probe: MessageSelectors = {
+        ...markup.message,
+        reactions: { ...reactions, mediaStill: null },
+      };
+
+      expect(messageCss(probe)).not.toMatch(/null|undefined/);
+      expect(rulesOf(messageCss(probe)).length).toBe(
+        rulesOf(css).length - (reactions.mediaStill ? 1 : 0)
+      );
     });
 
     it('без слоя анимации правило скрытия не пишется', () => {
@@ -193,16 +207,41 @@ describe('messageCss: подвал с реакциями', () => {
       expect(glide).not.toContain('ghost');
       expect(bodiesOf(css, glide || '')).toEqual(['  display: none;']);
     });
+
+    it('гасит сдвиг обёртки медиа, который страница задаёт на время роста пузыря', () => {
+      const { mediaStill } = workerMarkup.message.reactions;
+
+      expect(mediaStill).toBe(`${workerMarkup.message.bubble} > [data-media-wrapper]`);
+      expect(bodiesOf(css, mediaStill || '')).toEqual(['  transform: none !important;']);
+    });
+  });
+
+  describe('Worker-версия: слой .amo-glide первым ребёнком пузыря', () => {
+    const GLIDE_FIRST = '.amo-glide:first-child + *';
+    const { message } = workerMarkup;
+
+    it('имя автора, шапка и панель ответа считают шапкой и ребёнка за слоем', () => {
+      expect(message.author).toContain(GLIDE_FIRST);
+      expect(message.headedMedia?.selector).toContain(GLIDE_FIRST);
+      expect(message.replyControls).toContain(GLIDE_FIRST);
+    });
+
+    it('слой остаётся в пузыре после анимации: правила без него не теряют шапку', () => {
+      expect(message.author).toContain(':first-child');
+      expect(message.replyControls).toContain(':not(');
+    });
   });
 
   describe('Worker-версия: без новых :has()', () => {
-    const { time, outgoingMedia, gifBox, glide } = workerMarkup.message.reactions;
+    const { time, outgoingMedia, gifBox, glide, mediaStill } =
+      workerMarkup.message.reactions;
 
     it.each([
       ['time', time],
       ['outgoingMedia', outgoingMedia],
       ['gifBox', gifBox],
       ['glide', glide || ''],
+      ['mediaStill', mediaStill || ''],
     ])('селектор %s без :has()', (_field, selector) => {
       expect(selector).not.toBe('');
       expect(selector).not.toContain(':has(');

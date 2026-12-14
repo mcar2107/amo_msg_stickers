@@ -226,6 +226,7 @@ export const legacyMarkup: AmoMarkup = {
       outgoingMedia: `[class*="is_outgoing-"]${OUR_MEDIA_PATH}`,
       gifBox: `${OUR_MEDIA_PATH} > ${MEDIA_CONTAINER_SELECTOR}`,
       glide: null,
+      mediaStill: null,
       timePlate: TOKEN_TIME_PLATE,
     },
   },

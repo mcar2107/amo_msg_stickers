@@ -187,6 +187,14 @@ const QUOTE_BLOCK = `${BUBBLE} > .pt-1:has(> ${QUOTE})`;
 const BUBBLE_FRAME = '[data-amo-bubble-frame]';
 
 /**
+ * Первый ребёнок пузыря в потоке — строка имени автора. Слой `.amo-glide`, который страница
+ * кладёт в пузырь перед первой анимацией роста, остаётся в нём насовсем и встаёт первым, поэтому
+ * строка имени после реакции — уже второй ребёнок, сразу за слоем.
+ */
+const FIRST_IN_FLOW = ':is(:first-child, .amo-glide:first-child + *)';
+const HEAD_FRAME = `${BUBBLE_FRAME}${FIRST_IN_FLOW}`;
+
+/**
  * Подвал пузыря со списком реакций и временем.
  */
 const FOOT = '[data-amo-bubble-foot]';
@@ -218,7 +226,7 @@ const WITH_AVATAR =
  * Над картинкой шапка — имя автора или цитата: страница опускает под ней обёртку картинки на
  * 8 px, а без шапки поднимает на 7 px в поле пузыря.
  */
-const WITH_HEAD = `:has(${BUBBLE} > ${BUBBLE_FRAME}:first-child, ${BUBBLE} > .pt-1 > ${QUOTE})`;
+const WITH_HEAD = `:has(${BUBBLE} > ${HEAD_FRAME}, ${BUBBLE} > .pt-1 > ${QUOTE})`;
 const HEAD_GAP_PX = 8;
 const MEDIA_BLEED_PX = 7;
 
@@ -260,7 +268,7 @@ const MESSAGE: MessageSelectors = {
   bubble: `${ROW} ${BUBBLE}`,
   tail: `${ROW} [data-amo-feed-row] div[data-amo-tail]`,
   backdrop: `${ROW} ${PHOTO_BOX}:has(> ${SHOWN_PHOTO}) > img[data-media-preview]`,
-  author: `${ROW} ${BUBBLE} > ${BUBBLE_FRAME}:first-child`,
+  author: `${ROW} ${BUBBLE} > ${HEAD_FRAME}`,
   image: `${ROW} ${PHOTO_BOX} > img[data-media-photo]`,
   stickerButton: STICKER_BOX,
   stickerSizing: {
@@ -281,7 +289,7 @@ const MESSAGE: MessageSelectors = {
   quoteSurface: QUOTE_SURFACE,
   quoteSpacing: QUOTE_SPACING,
   replyRow: `${ROW}${WITH_REPLY} > [data-amo-feed-row]`,
-  replyControls: `${ROW}${WITH_REPLY} ${BUBBLE} > ${BUBBLE_FRAME}:not(:first-child)`,
+  replyControls: `${ROW}${WITH_REPLY} ${BUBBLE} > ${BUBBLE_FRAME}:not(${FIRST_IN_FLOW})`,
   outgoing: `${ROW}${OUTGOING}`,
   withAvatar: `${ROW}${WITH_AVATAR}`,
 
@@ -290,13 +298,16 @@ const MESSAGE: MessageSelectors = {
    * Плашка — из переменных пузыря страницы: они уже несут направление и тему, поэтому цвета
    * одни для обоих направлений. Слой `.amo-glide` — фон пузыря на время анимации роста; копии
    * отживших частей (`.amo-glide-ghost`) этого класса не носят и остаются видны. Коробка медиа
-   * GIF занимает всю ширину пузыря — `gifBox` держит её по картинке.
+   * GIF занимает всю ширину пузыря — `gifBox` держит её по картинке. Обёртку медиа страница
+   * на время роста пузыря сдвигает `transform`-ом (скольжение узкой картинки от края ряда) —
+   * `mediaStill` его гасит.
    */
   reactions: {
     time: `${ROW} ${BUBBLE} > ${FOOT} > span:last-of-type`,
     outgoingMedia: `${ROW} ${BUBBLE}.amo-bubble-out > [data-media-wrapper]`,
     gifBox: `${GIF_ROW} ${PHOTO_BOX}`,
     glide: `${ROW} ${BUBBLE} > .amo-glide`,
+    mediaStill: `${ROW} ${BUBBLE} > [data-media-wrapper]`,
     timePlate: {
       light: { incoming: MEDIA_PLATE, outgoing: MEDIA_PLATE },
       dark: null,
