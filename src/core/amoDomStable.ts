@@ -184,12 +184,14 @@ export const stableMarkup: AmoMarkup = {
     quoteSpacing: TOKEN_QUOTE_SPACING,
 
     /**
-     * Время — последний `span` подвала, статус `[data-delivery-status]` лежит внутри него.
-     * Исходящее — признак на корне сообщения.
+     * Время со статусом — последний `span` подвала, он же `[data-delivery-status]`. Исходящее —
+     * признак на корне сообщения. Контейнер GIF — кнопка `[data-feed-photo]`: без `:has()`, правило
+     * ширины стикеру безвредно — у него ширина и так по содержимому.
      */
     reactions: {
       time: `${FOOTER} > span:last-of-type`,
       outgoingMedia: `${OUTGOING}${BUBBLE} > [data-feed-content] > ${MEDIA}`,
+      gifBox: PHOTO,
       glide: null,
       timePlate: TOKEN_TIME_PLATE,
     },

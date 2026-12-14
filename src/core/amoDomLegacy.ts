@@ -214,11 +214,14 @@ export const legacyMarkup: AmoMarkup = {
     quoteSpacing: TOKEN_QUOTE_SPACING,
 
     /**
-     * Время — последний `span` подвала. Исходящее — класс на корне сообщения.
+     * Время — последний `span` подвала. Исходящее — класс на корне сообщения. Контейнер GIF —
+     * контейнер картинки в нашей обёртке: единственный `:has()` — проверка нашей картинки, как у
+     * `outgoingMedia`; правило ширины стикеру безвредно.
      */
     reactions: {
       time: `${FOOTER_SELECTOR} > span:last-of-type`,
       outgoingMedia: `[class*="is_outgoing-"]${OUR_MEDIA_PATH}`,
+      gifBox: `${OUR_MEDIA_PATH} > ${MEDIA_CONTAINER_SELECTOR}`,
       glide: null,
       timePlate: TOKEN_TIME_PLATE,
     },

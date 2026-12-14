@@ -289,11 +289,13 @@ const MESSAGE: MessageSelectors = {
    * Время — последний `span` подвала `[data-amo-bubble-foot]`, у списка чипов в нём — `div`.
    * Плашка — из переменных пузыря страницы: они уже несут направление и тему, поэтому цвета
    * одни для обоих направлений. Слой `.amo-glide` — фон пузыря на время анимации роста; копии
-   * отживших частей (`.amo-glide-ghost`) этого класса не носят и остаются видны.
+   * отживших частей (`.amo-glide-ghost`) этого класса не носят и остаются видны. Коробка медиа
+   * GIF занимает всю ширину пузыря — `gifBox` держит её по картинке.
    */
   reactions: {
     time: `${ROW} ${BUBBLE} > ${FOOT} > span:last-of-type`,
     outgoingMedia: `${ROW} ${BUBBLE}.amo-bubble-out > [data-media-wrapper]`,
+    gifBox: `${GIF_ROW} ${PHOTO_BOX}`,
     glide: `${ROW} ${BUBBLE} > .amo-glide`,
     timePlate: {
       light: { incoming: MEDIA_PLATE, outgoing: MEDIA_PLATE },

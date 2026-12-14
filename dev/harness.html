@@ -75,6 +75,9 @@
         overflow: hidden;
         isolation: isolate;
       }
+      .media_wrapper-x {
+        display: flex;
+      }
       .message_photo_media-x {
         border-radius: 7px;
       }
@@ -949,6 +952,7 @@
         <label class="toggle"><input type="checkbox" id="w-forward" /> пересылка</label>
         <label class="toggle"><input type="checkbox" id="w-to" /> адресат «@Имя»</label>
         <button id="w-delete">Удалить последнее</button>
+        <button id="w-gif">GIF из поиска</button>
         <button id="w-history">История</button>
         <button id="w-reenter">Уйти и вернуться в чат</button>
         <output id="w-draft">черновик ядра: —</output>
@@ -1931,6 +1935,14 @@
         const LEAVE_MS = 300;
         const REENTER_MS = 300;
         const HISTORY_ROWS = 40;
+        /**
+         * Стороны GIF из поиска: 100–130 px — подвал с чипами шире картинки.
+         */
+        const GIF_SIDES = [
+          [120, 90],
+          [100, 100],
+          [130, 130],
+        ];
         const HISTORY_SIDES = [
           [512, 512],
           [512, 256],
@@ -2333,7 +2345,6 @@
          * Полоса реакций — подвал с чипами: у картинки он заменяет оверлей времени. Единственная
          * кнопка реакции личного чата подвала не создаёт, хотя `row.reactions` у строки заполнен.
          */
-        const REACTION_GAP_PX = 30;
         const hasReactionStrip = (entry) =>
           entry.row.reactions.length > 0 && !entry.isReactionButton;
 
@@ -2532,7 +2543,7 @@
               class: 'hw-feed-row',
               style: {
                 justifyContent: row.mine ? 'flex-end' : 'flex-start',
-                marginBottom: entry.isReactionButton ? `${REACTION_GAP_PX}px` : '',
+                marginBottom: entry.isReactionButton ? `${REACTION_BUTTON_GAP_PX}px` : '',
               },
             },
             wrapper
@@ -3253,6 +3264,30 @@
           );
         };
 
+        /**
+         * Строка с картинкой своих сторон в конец ленты — цель переключателей реакций; направление и
+         * шапка — по переключателям «входящее» и «с именем автора». Видна и снаружи как
+         * `workerHarness.addMedia`, чтобы сценарии с узкими сторонами не зависели от истории.
+         */
+        const addMedia = async (name, width, height, fields = {}) => {
+          const bytes = await drawSample({ width, height });
+          return addServerRow(
+            {
+              media: { kind: 'photo', name, w: width, h: height, size: bytes.size },
+              ...fields,
+            },
+            bytes
+          );
+        };
+
+        /**
+         * GIF из поиска 120×90 с маркером `.k-gif.` в конце ленты.
+         */
+        $('w-gif').onclick = () => {
+          const [width, height] = GIF_SIDES[0];
+          addMedia('cat.amostk.k-gif.gif', width, height);
+        };
+
         $('reply').onclick = () => {
           const source = lastMediaEntry();
           if (source)
@@ -3264,7 +3299,7 @@
 
         /**
          * История: строки «с сервера» над лентой — текст, стикеры четырёх пропорций с маркером в
-         * имени и фото без маркера; лента остаётся у низа. Направление медиа-строк чередуется по
+         * имени, GIF из поиска 100–130 px (`.k-gif.`) и фото без маркера; лента остаётся у низа. Направление медиа-строк чередуется по
          * своему счёту, а не по чётности индекса: она у них всегда одна, и все были бы входящими.
          */
         $('w-history').onclick = async () => {
@@ -3279,6 +3314,18 @@
               const media = {
                 kind: 'photo',
                 name: `${index}.amostk.k-sticker.gif`,
+                w: width,
+                h: height,
+                size: bytes.size,
+              };
+              rows.push([{ mine, media }, bytes]);
+            } else if (index % 8 === 7) {
+              const mine = (index >> 3) % 2 === 0;
+              const [width, height] = GIF_SIDES[(index >> 3) % GIF_SIDES.length];
+              const bytes = await drawSample({ width, height });
+              const media = {
+                kind: 'photo',
+                name: `${index}.amostk.k-gif.gif`,
                 w: width,
                 h: height,
                 size: bytes.size,
@@ -3340,7 +3387,7 @@
         mountComposer();
         syncDown();
         if (coreMissed.checked) startCore();
-        return { startCore };
+        return { startCore, addMedia };
       };
       const workerHarness = isWorkerMarkup ? mountWorkerHarness() : null;
     </script>

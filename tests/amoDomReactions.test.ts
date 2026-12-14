@@ -77,6 +77,10 @@ describe('messageCss: подвал с реакциями', () => {
       ]);
     });
 
+    it('держит ширину контейнера GIF по картинке, подвал её не растягивает', () => {
+      expect(bodiesOf(css, reactions.gifBox)).toEqual(['  width: fit-content;']);
+    });
+
     it('даёт времени плашку: поля, скругление, размытие фона', () => {
       const [base] = bodiesOf(css, reactions.time);
 
@@ -94,12 +98,14 @@ describe('messageCss: подвал с реакциями', () => {
           ...reactions,
           time: '.probe-time',
           outgoingMedia: '.probe-media',
+          gifBox: '.probe-gif',
           glide: '.probe-glide',
         },
       };
       const probed = messageCss(probe);
 
       expect(bodiesOf(probed, '.probe-media')).toHaveLength(1);
+      expect(bodiesOf(probed, '.probe-gif')).toEqual(['  width: fit-content;']);
       expect(bodiesOf(probed, '.probe-time').length).toBeGreaterThan(1);
       expect(bodiesOf(probed, '.probe-glide')).toEqual(['  display: none;']);
     });
@@ -190,11 +196,12 @@ describe('messageCss: подвал с реакциями', () => {
   });
 
   describe('Worker-версия: без новых :has()', () => {
-    const { time, outgoingMedia, glide } = workerMarkup.message.reactions;
+    const { time, outgoingMedia, gifBox, glide } = workerMarkup.message.reactions;
 
     it.each([
       ['time', time],
       ['outgoingMedia', outgoingMedia],
+      ['gifBox', gifBox],
       ['glide', glide || ''],
     ])('селектор %s без :has()', (_field, selector) => {
       expect(selector).not.toBe('');
@@ -211,6 +218,38 @@ describe('messageCss: подвал с реакциями', () => {
       for (const { selector } of plateRules) {
         expect(selector).not.toContain(':has(');
       }
+    });
+  });
+
+  describe('контейнер GIF: без новых :has()', () => {
+    const countHas = (selector: string) => {
+      return (selector.match(/:has\(/g) || []).length;
+    };
+
+    it.each(TOKEN_MARKUPS)(
+      '%s: :has() столько же, сколько у outgoingMedia (проверка нашей обёртки), стикер не исключается',
+      (_name, markup) => {
+        const { gifBox, outgoingMedia } = markup.message.reactions;
+
+        expect(countHas(gifBox)).toBe(countHas(outgoingMedia));
+        expect(gifBox).not.toContain('k-sticker.');
+      }
+    );
+
+    it('стабильная: голая кнопка фото', () => {
+      expect(stableMarkup.message.reactions.gifBox).toMatch(/> \[data-feed-photo\]$/);
+    });
+
+    it('прежняя: контейнер картинки в нашей обёртке', () => {
+      expect(legacyMarkup.message.reactions.gifBox).toMatch(
+        /\[class\*="photo_media_container-"\]$/
+      );
+    });
+
+    it('Worker-версия: строка вида gif', () => {
+      expect(workerMarkup.message.reactions.gifBox).toMatch(
+        /^\[data-amo-stickers-kind="gif"\] /
+      );
     });
   });
 
