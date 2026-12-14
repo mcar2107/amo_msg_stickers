@@ -192,6 +192,10 @@ const BUBBLE_FRAME = '[data-amo-bubble-frame]';
  * строка имени после реакции — уже второй ребёнок, сразу за слоем.
  */
 const FIRST_IN_FLOW = ':is(:first-child, .amo-glide:first-child + *)';
+
+/**
+ * Рамка строки имени автора — первый в потоке ребёнок пузыря, он же `[data-amo-bubble-frame]`.
+ */
 const HEAD_FRAME = `${BUBBLE_FRAME}${FIRST_IN_FLOW}`;
 
 /**
