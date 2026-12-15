@@ -21,6 +21,7 @@ import type {
   ComposeMarkup,
   Composer,
   MessageSelectors,
+  PlateTone,
   QuoteSpacing,
   QuoteSurface,
 } from './amoDom.types';
@@ -155,7 +156,7 @@ const findComposers = (root: ParentNode): Composer[] => {
 
 /**
  * Своё сообщение в ленте — строка `[data-key]`, которую пометил агент в мире страницы: имени
- * файла в DOM этой версии нет. Пересылку, подпись и реакции агент не помечает, поэтому
+ * файла в DOM этой версии нет. Пересылку, подпись и адресата агент не помечает, поэтому
  * селекторы их не проверяют. Вид — точным значением атрибута, а не подстрокой имени.
  */
 const ROW = `[${MARK_KIND_ATTR}]`;
@@ -186,6 +187,31 @@ const QUOTE_BLOCK = `${BUBBLE} > .pt-1:has(> ${QUOTE})`;
 const BUBBLE_FRAME = '[data-amo-bubble-frame]';
 
 /**
+ * Первый ребёнок пузыря в потоке — строка имени автора. Слой `.amo-glide`, который страница
+ * кладёт в пузырь перед первой анимацией роста, остаётся в нём насовсем и встаёт первым, поэтому
+ * строка имени после реакции — уже второй ребёнок, сразу за слоем.
+ */
+const FIRST_IN_FLOW = ':is(:first-child, .amo-glide:first-child + *)';
+
+/**
+ * Рамка строки имени автора — первый в потоке ребёнок пузыря, он же `[data-amo-bubble-frame]`.
+ */
+const HEAD_FRAME = `${BUBBLE_FRAME}${FIRST_IN_FLOW}`;
+
+/**
+ * Подвал пузыря со списком реакций и временем.
+ */
+const FOOT = '[data-amo-bubble-foot]';
+
+/**
+ * Плашка времени — переменные пузыря страницы, те же, что у оверлея времени на картинке.
+ */
+const MEDIA_PLATE: PlateTone = {
+  background: 'var(--amo-media-plate)',
+  color: 'var(--amo-media-plate-fg)',
+};
+
+/**
  * Признаки по содержимому строки — `:has()` на самой помеченной строке: атрибут в субъекте
  * отсекает чужие строки одной проверкой, и `:has()` не проверяется у каждого `div` ленты. Они
  * нужны только плашке цитаты: ответ, направление и колонка аватара в ряду (узел перед окном
@@ -196,7 +222,8 @@ const BUBBLE_FRAME = '[data-amo-bubble-frame]';
  * десятков тысяч узлов страницы, а не у тысяч.
  */
 const WITH_REPLY = `:has(${BUBBLE} > .pt-1 > ${QUOTE})`;
-const OUTGOING = `:has(${BUBBLE}.amo-bubble-out)`;
+const OUTGOING_BUBBLE = `${BUBBLE}.amo-bubble-out`;
+const OUTGOING = `:has(${OUTGOING_BUBBLE})`;
 const WITH_AVATAR =
   ':has([data-amo-feed-row] > div > div[data-amo-tail]:not(:first-child))';
 
@@ -204,7 +231,7 @@ const WITH_AVATAR =
  * Над картинкой шапка — имя автора или цитата: страница опускает под ней обёртку картинки на
  * 8 px, а без шапки поднимает на 7 px в поле пузыря.
  */
-const WITH_HEAD = `:has(${BUBBLE} > ${BUBBLE_FRAME}:first-child, ${BUBBLE} > .pt-1 > ${QUOTE})`;
+const WITH_HEAD = `:has(${BUBBLE} > ${HEAD_FRAME}, ${BUBBLE} > .pt-1 > ${QUOTE})`;
 const HEAD_GAP_PX = 8;
 const MEDIA_BLEED_PX = 7;
 
@@ -246,7 +273,7 @@ const MESSAGE: MessageSelectors = {
   bubble: `${ROW} ${BUBBLE}`,
   tail: `${ROW} [data-amo-feed-row] div[data-amo-tail]`,
   backdrop: `${ROW} ${PHOTO_BOX}:has(> ${SHOWN_PHOTO}) > img[data-media-preview]`,
-  author: `${ROW} ${BUBBLE} > ${BUBBLE_FRAME}:first-child`,
+  author: `${ROW} ${BUBBLE} > ${HEAD_FRAME}`,
   image: `${ROW} ${PHOTO_BOX} > img[data-media-photo]`,
   stickerButton: STICKER_BOX,
   stickerSizing: {
@@ -267,9 +294,32 @@ const MESSAGE: MessageSelectors = {
   quoteSurface: QUOTE_SURFACE,
   quoteSpacing: QUOTE_SPACING,
   replyRow: `${ROW}${WITH_REPLY} > [data-amo-feed-row]`,
-  replyControls: `${ROW}${WITH_REPLY} ${BUBBLE} > ${BUBBLE_FRAME}:not(:first-child)`,
+  replyControls: `${ROW}${WITH_REPLY} ${BUBBLE} > ${BUBBLE_FRAME}:not(${FIRST_IN_FLOW})`,
   outgoing: `${ROW}${OUTGOING}`,
   withAvatar: `${ROW}${WITH_AVATAR}`,
+
+  /**
+   * Время — последний `span` подвала `[data-amo-bubble-foot]`, у списка чипов в нём — `div`.
+   * Плашка — из переменных пузыря страницы: они уже несут направление и тему, поэтому цвета
+   * одни для обоих направлений. Слой `.amo-glide` — фон пузыря на время анимации роста; копии
+   * отживших частей (`.amo-glide-ghost`) этого класса не носят и остаются видны. Коробка медиа
+   * GIF занимает всю ширину пузыря — `gifBox` держит её по картинке. Обёртку медиа страница
+   * на время роста пузыря сдвигает `transform`-ом (скольжение узкой картинки от края ряда) —
+   * `mediaStill` его гасит.
+   */
+  reactions: {
+    time: `${ROW} ${BUBBLE} > ${FOOT} > span:last-of-type`,
+    outgoingMedia: `${ROW} ${OUTGOING_BUBBLE} > [data-media-wrapper]`,
+    gifBox: `${GIF_ROW} ${PHOTO_BOX}`,
+    glide: `${ROW} ${BUBBLE} > .amo-glide`,
+    mediaStill: `${ROW} ${BUBBLE} > [data-media-wrapper]`,
+    foot: null,
+    timePlate: {
+      light: { incoming: MEDIA_PLATE, outgoing: MEDIA_PLATE },
+      dark: null,
+      delivery: 'var(--amo-color-media-plate-delivery)',
+    },
+  },
 };
 
 export const workerMarkup: AmoMarkup = {

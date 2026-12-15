@@ -13,7 +13,11 @@ import {
   STABLE_COMPOSE_INPUT_ATTR,
   STABLE_MESSAGE_ATTR,
 } from './amoDomStable';
-import { TOKEN_QUOTE_SPACING, TOKEN_QUOTE_SURFACE } from './amoDomStyle';
+import {
+  TOKEN_QUOTE_SPACING,
+  TOKEN_QUOTE_SURFACE,
+  TOKEN_TIME_PLATE,
+} from './amoDomStyle';
 import { MARKER_NAME_PART, STICKER_NAME_PART } from './fileName';
 
 const EDITABLE_SELECTOR = `div[contenteditable="true"][aria-placeholder]:not([${STABLE_COMPOSE_INPUT_ATTR}])`;
@@ -90,11 +94,12 @@ const findComposers = (root: ParentNode): Composer[] => {
 const MESSAGE_SELECTOR = `[id^="message+"]:not([${STABLE_MESSAGE_ATTR}]):not(:has(> div > div > div:first-child:not([class]) > div))`;
 
 /**
- * Обёртка медиа ленты. `:only-child` отсекает подпись и футер с реакциями, `forwarded-` —
- * пересылку, `media_wrapper_with_text-` — медиа с текстом: такие сообщения остаются в пузыре.
+ * Обёртка медиа ленты: единственный ребёнок обёртки содержимого или первый из двух — вторым
+ * бывает подвал с реакциями. `media_wrapper_with_text-` отсекает подпись, `forwarded-` —
+ * пересылку: такие сообщения остаются в пузыре.
  */
 const MEDIA_SELECTOR =
-  '[class*="media_wrapper_photo-"]:only-child:not([class*="forwarded-"]):not([class*="media_wrapper_with_text-"])';
+  '[class*="media_wrapper_photo-"]:is(:only-child, :first-child:nth-last-child(2)):not([class*="forwarded-"]):not([class*="media_wrapper_with_text-"])';
 
 const MEDIA_CONTAINER_SELECTOR = '[class*="photo_media_container-"]';
 const OUR_IMG_SELECTOR = `img[alt*="${MARKER_NAME_PART}"]`;
@@ -131,6 +136,26 @@ const QUOTE_SELECTOR = `${REPLY_BUBBLE_SELECTOR} > div${QUOTE_CLASS_SELECTOR}:no
  * Кнопка медиа стикера: её `div` задаёт место под картинку, `img` — сам стикер.
  */
 const STICKER_SELECTOR = `${MEDIA_PATH} > ${MEDIA_CONTAINER_SELECTOR}:has(> div > ${STICKER_IMG_SELECTOR})`;
+
+/**
+ * Наша обёртка медиа: путь от корня сообщения с нашей картинкой внутри.
+ */
+const OUR_MEDIA_PATH = `${MEDIA_PATH}:has(${OUR_IMG_SELECTOR})`;
+
+/**
+ * Подвал с реакциями — `div` сразу за нашей обёрткой медиа; у него утилитный класс `z-[25]`
+ * (тот же, что у плашки `-mt-2` и панели `top-0`, — не хеш CSS-модуля). Класс в субъекте
+ * держит правило дешёвым: голый `div` проверялся бы на каждом `div`, примыкающем к обёртке.
+ * Время подвала — его последний `span` (первый ребёнок — `div` со списком чипов). Без реакций
+ * подвала нет: время лежит оверлеем внутри обёртки медиа. В личном чате кнопка реакции стоит
+ * вне этого места, подвал не создаётся.
+ */
+const FOOTER_SELECTOR = `${OUR_MEDIA_PATH} + div.z-\\[25\\]`;
+
+/**
+ * Исходящее сообщение — класс на корне.
+ */
+const OUTGOING = '[class*="is_outgoing-"]';
 
 export const legacyMarkup: AmoMarkup = {
   ...shownCompose(isShown),
@@ -186,14 +211,29 @@ export const legacyMarkup: AmoMarkup = {
      * Направление сообщения — класс на корне: у исходящего плашка слева от картинки, у
      * входящего — справа.
      */
-    outgoing: '[class*="is_outgoing-"]',
+    outgoing: OUTGOING,
 
     /**
      * Входящее под заголовком автора — в его ряду рядом с пузырём ещё и аватар.
      */
-    withAvatar: '[class*="message_with_user-"]:not([class*="is_outgoing-"])',
+    withAvatar: `[class*="message_with_user-"]:not(${OUTGOING})`,
     headedMedia: null,
     quoteSurface: TOKEN_QUOTE_SURFACE,
     quoteSpacing: TOKEN_QUOTE_SPACING,
+
+    /**
+     * Время — последний `span` подвала. Исходящее — класс на корне сообщения. Контейнер GIF —
+     * контейнер картинки в нашей обёртке: единственный `:has()` — проверка нашей картинки, как у
+     * `outgoingMedia`; правило ширины стикеру безвредно.
+     */
+    reactions: {
+      time: `${FOOTER_SELECTOR} > span:last-of-type`,
+      outgoingMedia: `${OUTGOING}${OUR_MEDIA_PATH}`,
+      gifBox: `${OUR_MEDIA_PATH} > ${MEDIA_CONTAINER_SELECTOR}`,
+      glide: null,
+      mediaStill: null,
+      foot: `${FOOTER_SELECTOR} [class*="reaction_chip-"]`,
+      timePlate: TOKEN_TIME_PLATE,
+    },
   },
 };
